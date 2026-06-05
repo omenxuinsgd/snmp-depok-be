@@ -6,7 +6,7 @@ const snmp = require('net-snmp');
 
 const app = express();
 const PORT = 3001;
-const MONGODB_URI = 'mongodb://localhost:27017/snmpmanager';
+const MONGODB_URI = 'mongodb+srv://alpaca_db:nuyYork32@alpacadb.hdpzsp2.mongodb.net/snmpmanager';
 
 // --- Middleware ---
 app.use(cors({
