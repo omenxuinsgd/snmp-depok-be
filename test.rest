@@ -1,0 +1,159 @@
+# File ini menggunakan ekstensi VS Code "REST Client" oleh Huachao Mao.
+
+# INSTRUKSI PENTING:
+# 1. Pastikan server Express.js berjalan di http://localhost:3001.
+# 2. Jalankan request di bagian 2 (CREATE) secara berurutan, satu per satu.
+# 3. SETELAH menjalankan request POST, salin nilai "\_id" dari respons (misalnya dari [2.1])
+# dan masukkan ke variabel @hostId, @oidId, dan @locationId di bagian atas file ini.
+# 4. Setelah variabel diisi, lanjutkan ke bagian 3 (UPDATE) dan 4 (DELETE).
+
+@baseUrl = http://localhost:3001/api
+# Ganti dengan ID MongoDB yang sebenarnya (e.g., 66a2f8d30e0123456789abcd)
+@hostId = 6931c983c8b8c9d9faadddcc
+# Ganti dengan ID MongoDB yang sebenarnya
+@oidId = 6931c959c8b8c9d9faadddca
+# Ganti dengan ID MongoDB yang sebenarnya (Gunakan ID dari [2.1])
+@locationId = 6931c959c8b8c9d9faadddca
+# Ganti dengan ID MongoDB yang sebenarnya (Gunakan ID dari [2.4])
+@dashboardId = 
+
+# =======================================================
+# 1. TEST KONEKSI / READ ALL DATA (Verifikasi Dasar)
+# =======================================================
+
+### [1.1] GET All Hosts
+GET {{baseUrl}}/hosts HTTP/1.1
+
+### [1.2] GET All OIDs
+GET {{baseUrl}}/oids HTTP/1.1
+
+### [1.3] GET All Locations
+GET {{baseUrl}}/locations HTTP/1.1
+
+### [1.4] GET All Dashboards
+GET {{baseUrl}}/dashboards HTTP/1.1
+
+# =======================================================
+# 2. CREATE (POST) - Membuat data baru
+# =======================================================
+
+### [2.1] POST New Location (Salin _id ke @locationId)
+POST {{baseUrl}}/locations HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Kantor Cabang Jakarta",
+"address": "Jl. Sudirman No. 123",
+"latitude": -6.175,
+"longitude": 106.827
+}
+
+### [2.2] POST New Host (Salin _id ke @hostId)
+POST {{baseUrl}}/snmp/get
+Content-Type: application/json
+
+{
+"ip": "127.0.0.1",
+"community": "public",
+"oid": "1.3.6.1.2.1.55.1.12.1.4.1.16.255.2.0.0.0.0.0.0.0.0.0.0.0.0.0.12"
+}
+
+####
+POST {{baseUrl}}/hosts HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Router Edge A",
+"ip": "127.0.0.1",
+"community": "public",
+"locationId": "{{locationId}}"
+}
+
+### [2.3] POST New OID (Salin _id ke @oidId)
+POST {{baseUrl}}/oids HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Interface Traffic In",
+"oid": ".1.3.6.1.4.1.77.1.1.3.0",
+"type": "String",
+"unit": "Bytes",
+"monitoredHosts": []
+}
+
+### [2.4] POST New Dashboard (Salin _id ke @dashboardId)
+POST {{baseUrl}}/dashboards HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Dashboard Khusus Jaringan",
+"widgets": [],
+"isPublic": false
+}
+
+# =======================================================
+# 3. UPDATE (PUT) - Memperbarui data yang sudah ada
+# =======================================================
+
+### [3.3] PUT Update OID: Kaitkan Host ke OID
+PUT {{baseUrl}}/oids/{{oidId}} HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Interface Traffic In (UPDATED)",
+"oid": "1.3.6.1.2.1.2.2.1.10.1",
+"type": "Counter",
+"unit": "Mbits/s",
+"monitoredHosts": ["{{hostId}}"] 
+}
+
+### [3.4] PUT Update Host: Ubah Community
+PUT {{baseUrl}}/hosts/{{hostId}} HTTP/1.1
+Content-Type: application/json
+
+{
+"community": "private-prod-new"
+}
+
+### [3.5] PUT Update Dashboard: Tambah Widget
+PUT {{baseUrl}}/dashboards/{{dashboardId}} HTTP/1.1
+Content-Type: application/json
+
+{
+"name": "Dashboard Jaringan Utama (Widget Added)",
+"widgets": [
+{
+"id": "widget-1",
+"type": "Indicator",
+"hostId": "{{hostId}}",
+"oidId": "{{oidId}}"
+}
+],
+"isPublic": false
+}
+
+# =======================================================
+# 4. READ SINGLE ITEM (Verifikasi Update)
+# =======================================================
+
+### [4.1] GET Single Host
+GET {{baseUrl}}/hosts/{{hostId}} HTTP/1.1
+
+### [4.2] GET Single OID
+GET {{baseUrl}}/oids/{{oidId}} HTTP/1.1
+
+### [4.3] GET Single Dashboard
+GET {{baseUrl}}/dashboards/{{dashboardId}} HTTP/1.1
+
+# =======================================================
+# 5. DELETE
+# =======================================================
+
+### [5.1] DELETE Host
+DELETE {{baseUrl}}/hosts/{{hostId}} HTTP/1.1
+
+### [5.2] DELETE OID
+DELETE {{baseUrl}}/oids/{{oidId}} HTTP/1.1
+
+### [5.3] DELETE Location
+DELETE {{baseUrl}}/locations/{{locationId}} HTTP/1.1
